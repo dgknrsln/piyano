@@ -18,6 +18,7 @@ class BeyerPracticeEngine {
     this.showTargetKeyHint = true;
     this.playMidiAudioInBrowser = false;
     this.checkDurationAndTies = true;
+    this.followRepeats = true;
     this.metronomeEnabled = false;
     this.bpm = 76;
 
@@ -142,6 +143,14 @@ class BeyerPracticeEngine {
         this.resetPractice();
       });
     });
+
+    const toggleRepeats = document.getElementById('beyer-toggle-repeats');
+    if (toggleRepeats) {
+      toggleRepeats.addEventListener('change', (e) => {
+        this.followRepeats = e.target.checked;
+        this.resetPractice();
+      });
+    }
 
     const toggleDuration = document.getElementById('beyer-toggle-duration');
     if (toggleDuration) {
@@ -406,9 +415,44 @@ class BeyerPracticeEngine {
 
   buildActiveSteps() {
     if (!this.currentEtude) return [];
+    const rawSteps = this.currentEtude.steps;
+    const sequence = [];
+    const repeatedMeasures = new Set();
+    let repeatStartRawIdx = 0;
+    let inRepeatPass = false;
+
+    for (let i = 0; i < rawSteps.length; i++) {
+      const s = rawSteps[i];
+      if (s.repeatStart) {
+        repeatStartRawIdx = i;
+      }
+      sequence.push({ rawIdx: i, pass: inRepeatPass ? 2 : 1 });
+
+      // Check if this is the last step of a measure that has repeatEnd
+      const nextStep = rawSteps[i + 1];
+      const isEndOfMeasure = !nextStep || nextStep.measure !== s.measure;
+      if (this.followRepeats && isEndOfMeasure) {
+        const measureHasRepeatEnd = rawSteps.some(st => st.measure === s.measure && st.repeatEnd);
+        if (measureHasRepeatEnd) {
+          if (!repeatedMeasures.has(s.measure)) {
+            repeatedMeasures.add(s.measure);
+            inRepeatPass = true;
+            i = repeatStartRawIdx - 1;
+          } else {
+            inRepeatPass = false;
+          }
+        }
+      }
+    }
+
     let inRhSlur = false;
     let inLhSlur = false;
-    return this.currentEtude.steps.map((step, originalIdx) => {
+    let perfBeatCursor = 0;
+    let prevRawBeat = null;
+    let prevStepDurationBeats = 1;
+
+    return sequence.map(({ rawIdx, pass }) => {
+      const step = rawSteps[rawIdx];
       const rhStartsHere = Boolean(step.slurStart || step.rhSlurStart);
       const lhStartsHere = Boolean(step.slurStart || step.lhSlurStart);
       const rhEndsHere = Boolean(step.slurEnd || step.rhSlurEnd);
@@ -443,22 +487,34 @@ class BeyerPracticeEngine {
 
       const expected = [...rhPlayNotes, ...lhPlayNotes];
       const beatsPerMeasure = this.currentEtude.timeSignature[0];
-      const totalBeat = (step.measure - 1) * beatsPerMeasure + (step.beat - 1);
+      const rawBeat = (step.measure - 1) * beatsPerMeasure + (step.beat - 1);
+      if (prevRawBeat !== null) {
+        if (rawBeat > prevRawBeat) {
+          perfBeatCursor += (rawBeat - prevRawBeat);
+        } else {
+          // Repeat jump back: advance perfBeatCursor by the previous step's beats
+          perfBeatCursor += prevStepDurationBeats;
+        }
+      }
+      prevRawBeat = rawBeat;
+
       const rhBeats = rhNotes.length > 0 ? this.durationToBeats(step.rhDuration || 'q') : 0;
       const lhBeats = lhNotes.length > 0 ? this.durationToBeats(step.lhDuration || 'q') : 0;
       const rhPlayBeats = rhPlayNotes.length > 0 ? (rhBeats + (step.rhTieToNext || step.tieToNext ? 1 : 0)) : 0;
       const lhPlayBeats = lhPlayNotes.length > 0 ? (lhBeats + (step.lhTieToNext ? 1 : 0)) : 0;
       const stepBeats = (rhPlayBeats > 0 && lhPlayBeats > 0) ? Math.min(rhPlayBeats, lhPlayBeats) : (rhPlayBeats || lhPlayBeats || 1);
+      prevStepDurationBeats = stepBeats;
       return {
         ...step,
-        originalIdx,
-        totalBeat,
+        originalIdx: rawIdx,
+        pass,
+        totalBeat: perfBeatCursor,
         rhBeats: rhPlayBeats,
         lhBeats: lhPlayBeats,
         inRhSlur: rhPlayNotes.length > 0 && entersRhSlur,
         rhContinuesSlur: rhPlayNotes.length > 0 && inRhSlur,
-        inLhSlur: lhPlayNotes.length > 0 && entersLhSlur,
-        lhContinuesSlur: lhPlayNotes.length > 0 && inLhSlur,
+        inLhSlur: lhNotes.length > 0 && entersLhSlur,
+        lhContinuesSlur: lhNotes.length > 0 && inLhSlur,
         rhMidis: rhPlayNotes.map(n => MidiInputEngine.noteNameToMidi(n)),
         lhMidis: lhPlayNotes.map(n => MidiInputEngine.noteNameToMidi(n)),
         beats: stepBeats,
@@ -545,7 +601,9 @@ class BeyerPracticeEngine {
 
     const total = this.activeSteps.length;
     if (progressEl) {
-      progressEl.textContent = `${Math.min(this.currentStepIdx, total)} / ${total}`;
+      const currStep = this.activeSteps[this.currentStepIdx];
+      const passBadge = (!this.isCompleted && currStep?.pass === 2) ? ' (🔁 Röpriz)' : '';
+      progressEl.textContent = `${Math.min(this.currentStepIdx, total)} / ${total}${passBadge}`;
     }
 
     if (targetEl) {
@@ -960,8 +1018,7 @@ class BeyerPracticeEngine {
     let maxEndMs = 0;
 
     this.activeSteps.forEach((step, idx) => {
-      const onsetBeats = (step.measure - 1) * beatsPerMeasure + (step.beat - 1);
-      const delayMs = onsetBeats * secPerBeat * 1000;
+      const delayMs = step.totalBeat * secPerBeat * 1000;
       const sustainSec = Math.max(0.35, step.beats * secPerBeat * 0.92);
       if (delayMs + sustainSec * 1000 > maxEndMs) {
         maxEndMs = delayMs + sustainSec * 1000;
@@ -1090,10 +1147,8 @@ class BeyerPracticeEngine {
     const rowHeight = 176;
     const svgHeight = numRows * rowHeight + 28;
 
-    const origToActiveIdx = new Map();
-    this.activeSteps.forEach((s, aIdx) => {
-      origToActiveIdx.set(s.originalIdx, aIdx);
-    });
+    const currActiveStep = this.activeSteps[this.currentStepIdx];
+    const currOrigIdx = currActiveStep ? currActiveStep.originalIdx : -1;
 
     const stepCoords = steps.map((step) => {
       const row = Math.floor((step.measure - 1) / measuresPerRow);
@@ -1198,24 +1253,35 @@ class BeyerPracticeEngine {
       steps.forEach((step, origIdx) => {
         if (step.measure < startMeasure || step.measure > endMeasure) return;
         const { x: noteX } = stepCoords[origIdx];
-        const aIdx = origToActiveIdx.get(origIdx);
+        // Map origIdx to current-pass activeIdx (or first activeIdx) for click & mistake highlighting
+        const matchingActiveIndices = [];
+        this.activeSteps.forEach((as, ai) => {
+          if (as.originalIdx === origIdx) matchingActiveIndices.push(ai);
+        });
+        const aIdx = matchingActiveIndices.find(ai => ai >= this.currentStepIdx) ?? matchingActiveIndices[matchingActiveIndices.length - 1];
 
         let stateClass = 'state-pending';
         if (aIdx !== undefined) {
-          if (this.isCompleted || aIdx < this.currentStepIdx) {
+          if (this.isCompleted || origIdx < currOrigIdx) {
             stateClass = 'state-done';
           } else if (this.errorStepIdx === aIdx) {
             stateClass = 'state-error';
-          } else if (aIdx === this.currentStepIdx) {
+          } else if (origIdx === currOrigIdx) {
             stateClass = 'state-active';
           }
         }
+
+        const hasMistakeHere = matchingActiveIndices.some(ai => this.mistakeReasons.has(ai));
+        const mistakeText = matchingActiveIndices
+          .flatMap(ai => this.mistakeReasons.has(ai) ? Array.from(this.mistakeReasons.get(ai)) : [])
+          .join(' • ')
+          .replace(/"/g, '&quot;');
 
         if (stateClass === 'state-active') {
           svg += `<rect x="${noteX - 13}" y="${trebleTop - 10}" width="26" height="${(bassTop + 4 * lineGap) - trebleTop + 20}" rx="8" fill="var(--accent-gold)" opacity="0.14"/>`;
         }
 
-        if (aIdx !== undefined && this.mistakeReasons.has(aIdx)) {
+        if (hasMistakeHere) {
           svg += `<rect x="${noteX - 11}" y="${trebleTop - 8}" width="22" height="${(bassTop + 4 * lineGap) - trebleTop + 16}" rx="6" fill="var(--accent-rose)" opacity="0.10"/>`;
         }
 
@@ -1223,9 +1289,8 @@ class BeyerPracticeEngine {
           svg += `<rect x="${noteX - 14}" y="${trebleTop - 18}" width="28" height="${(bassTop + 4 * lineGap) - trebleTop + 36}" fill="transparent" data-step-idx="${aIdx}" style="cursor:pointer;" />`;
         }
 
-        if (aIdx !== undefined && this.mistakeReasons.has(aIdx)) {
-          const reasonText = Array.from(this.mistakeReasons.get(aIdx)).join(' • ').replace(/"/g, '&quot;');
-          svg += `<circle class="beyer-mistake-dot" data-reason="${reasonText}" cx="${noteX}" cy="${trebleTop - 16}" r="4.2" fill="var(--accent-rose)"><title>${reasonText}</title></circle>`;
+        if (hasMistakeHere) {
+          svg += `<circle class="beyer-mistake-dot" data-reason="${mistakeText}" cx="${noteX}" cy="${trebleTop - 16}" r="4.2" fill="var(--accent-rose)"><title>${mistakeText}</title></circle>`;
         }
 
         if (step.countBeats) {
