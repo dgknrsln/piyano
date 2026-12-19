@@ -15,6 +15,7 @@ class BeyerPracticeEngine {
     this.isCompleted = false;
     this.showNoteNames = true;
     this.showFingerings = true;
+    this.showActiveCursor = true;
     this.showTargetKeyHint = true;
     this.playMidiAudioInBrowser = false;
     this.checkDurationAndTies = true;
@@ -143,6 +144,14 @@ class BeyerPracticeEngine {
         this.resetPractice();
       });
     });
+
+    const toggleCursor = document.getElementById('beyer-toggle-cursor');
+    if (toggleCursor) {
+      toggleCursor.addEventListener('change', (e) => {
+        this.showActiveCursor = e.target.checked;
+        this.renderStaff();
+      });
+    }
 
     const toggleRepeats = document.getElementById('beyer-toggle-repeats');
     if (toggleRepeats) {
@@ -1262,11 +1271,11 @@ class BeyerPracticeEngine {
 
         let stateClass = 'state-pending';
         if (aIdx !== undefined) {
-          if (this.isCompleted || origIdx < currOrigIdx) {
+          if (this.isCompleted || (this.showActiveCursor && origIdx < currOrigIdx)) {
             stateClass = 'state-done';
           } else if (this.errorStepIdx === aIdx) {
             stateClass = 'state-error';
-          } else if (origIdx === currOrigIdx) {
+          } else if (this.showActiveCursor && origIdx === currOrigIdx) {
             stateClass = 'state-active';
           }
         }
@@ -1277,7 +1286,7 @@ class BeyerPracticeEngine {
           .join(' • ')
           .replace(/"/g, '&quot;');
 
-        if (stateClass === 'state-active') {
+        if (this.showActiveCursor && stateClass === 'state-active') {
           svg += `<rect x="${noteX - 13}" y="${trebleTop - 10}" width="26" height="${(bassTop + 4 * lineGap) - trebleTop + 20}" rx="8" fill="var(--accent-gold)" opacity="0.14"/>`;
         }
 
