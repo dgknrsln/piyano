@@ -13,6 +13,7 @@ class BeyerPracticeEngine {
     this.mistakes = 0;
     this.totalAttempts = 0;
     this.isCompleted = false;
+    this.isPaused = false;
     this.showNoteNames = true;
     this.showFingerings = true;
     this.showActiveCursor = true;
@@ -115,6 +116,11 @@ class BeyerPracticeEngine {
     const demoBtn = document.getElementById('beyer-demo-btn');
     if (demoBtn) {
       demoBtn.addEventListener('click', () => this.toggleDemoPlayback());
+    }
+
+    const pauseBtn = document.getElementById('beyer-pause-btn');
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => this.togglePause());
     }
 
     const metroBtn = document.getElementById('beyer-metro-btn');
@@ -541,6 +547,7 @@ class BeyerPracticeEngine {
     this.mistakes = 0;
     this.totalAttempts = 0;
     this.isCompleted = false;
+    this.setPaused(false);
     this.matchedInCurrentStep.clear();
     this.checkedRhInStep = false;
     this.checkedLhInStep = false;
@@ -560,6 +567,30 @@ class BeyerPracticeEngine {
     this.updateFeedbackStats('Hazır — ilk notayı çal', null);
     this.renderStaff();
     this.renderMiniPiano();
+  }
+
+  togglePause() {
+    this.setPaused(!this.isPaused);
+  }
+
+  setPaused(paused) {
+    this.isPaused = paused;
+    const btn = document.getElementById('beyer-pause-btn');
+    if (btn) {
+      btn.textContent = paused ? '▶ Devam Et' : '⏸ Duraklat';
+      btn.classList.toggle('active-toggle', paused);
+    }
+    if (paused) {
+      this.cancelActiveHold();
+      this.matchedInCurrentStep.clear();
+      this.sustainedNotes.clear();
+      this.chordFirstNoteTime = null;
+      this.updateHoldBar(0, 'Duraklatıldı (serbest çalım)');
+      this.updateFeedbackStats('⏸ Duraklatıldı (serbest çalım)', null);
+    } else if (!this.isCompleted && this.initialized) {
+      this.updateHoldBar(0, '—');
+      this.updateFeedbackStats('▶ Devam ediyor', null);
+    }
   }
 
   jumpToStep(stepIdx) {
@@ -645,7 +676,7 @@ class BeyerPracticeEngine {
   }
 
   handleIncomingNoteOn(midiNumber, noteInfo, isVirtual = false) {
-    if (this.isCompleted || this.demoPlaying) return;
+    if (this.isCompleted || this.demoPlaying || this.isPaused) return;
     const step = this.activeSteps[this.currentStepIdx];
     if (!step) return;
 
@@ -743,6 +774,7 @@ class BeyerPracticeEngine {
   }
 
   handleIncomingNoteOff(midiNumber) {
+    if (this.isPaused) return;
     const currStep = this.activeSteps[this.currentStepIdx];
 
     // Check multi-beat sustained notes (e.g. LH whole note while RH plays quarters)
