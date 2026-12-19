@@ -1060,7 +1060,7 @@ const BEYER_ETUDES = [
       { measure: 7, beat: 1, rh: 'G5', rhDuration: 'q', rf: 5, lh: 'E4', lhDuration: 'h' },
       { measure: 7, beat: 2, rh: 'C5', rhDuration: 'q', rf: 1 },
       { measure: 7, beat: 3, rh: 'E5', rhDuration: 'q', rf: 3, lh: 'G4', lhDuration: 'q', lf: 1 },
-      { measure: 7, beat: 4, rh: 'D5', rhDuration: 'q' },
+      { measure: 7, beat: 4, rh: 'D5', rhDuration: 'q', lh: 'F4', lhDuration: 'q' },
 
       { measure: 8, beat: 1, rh: 'C5', rhDuration: 'w', rhSlurEnd: true, lh: 'E4', lhDuration: 'q', lhSlurEnd: true },
       { measure: 8, beat: 2, lh: 'G4', lhDuration: 'q', lf: 1 },
@@ -1100,7 +1100,7 @@ const BEYER_ETUDES = [
       { measure: 15, beat: 1, rh: 'G5', rhDuration: 'q', lh: 'E4', lhDuration: 'h' },
       { measure: 15, beat: 2, rh: 'C5', rhDuration: 'q' },
       { measure: 15, beat: 3, rh: 'E5', rhDuration: 'q', lh: 'G4', lhDuration: 'q' },
-      { measure: 15, beat: 4, rh: 'D5', rhDuration: 'q' },
+      { measure: 15, beat: 4, rh: 'D5', rhDuration: 'q', lh: 'F4', lhDuration: 'q' },
 
       { measure: 16, beat: 1, rh: 'C5', rhDuration: 'w', rhSlurEnd: true, lh: 'E4', lhDuration: 'q' },
       { measure: 16, beat: 2, lh: 'G4', lhDuration: 'q' },
