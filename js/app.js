@@ -148,6 +148,15 @@ class AppController {
       if (window.flashcardController) {
         window.flashcardController.renderCurrentCard();
       }
+    } else if (tabId === 'beyer') {
+      if (window.beyerPractice) {
+        window.beyerPractice.init();
+      }
+    }
+
+    if (tabId !== 'beyer' && window.beyerPractice) {
+      window.beyerPractice.stopDemoPlayback();
+      window.beyerPractice.stopMetronome();
     }
   }
 
@@ -171,6 +180,11 @@ class AppController {
         // Refresh current active view
         if (window.flashcardController) window.flashcardController.renderCurrentCard();
         if (this.activeTab === 'quiz' && window.quizEngine) window.quizEngine.renderCurrentQuestion();
+        if (this.activeTab === 'beyer' && window.beyerPractice) {
+          window.beyerPractice.renderStaff();
+          window.beyerPractice.renderMiniPiano();
+          window.beyerPractice.updateFeedbackStats(undefined, null);
+        }
       });
     }
 

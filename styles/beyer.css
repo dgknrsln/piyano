@@ -1,0 +1,737 @@
+/* ==========================================================================
+   BEYER ETÜT PRATİK & WEB MIDI STİLLERİ
+   ========================================================================== */
+
+.beyer-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.beyer-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.midi-status-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.midi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  color: var(--text-secondary);
+}
+
+.midi-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.midi-pill.connected {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.35);
+  color: var(--accent-emerald);
+}
+
+.midi-pill.connected .midi-dot {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px var(--accent-emerald);
+}
+
+.midi-pill.denied,
+.midi-pill.unsupported {
+  background: rgba(225, 29, 72, 0.1);
+  border-color: rgba(225, 29, 72, 0.3);
+  color: var(--accent-rose);
+}
+
+.midi-device-select {
+  padding: 0.42rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bg-card-border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+}
+
+.beyer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.beyer-btn:hover:not(:disabled) {
+  background: var(--btn-hover);
+  transform: translateY(-1px);
+}
+
+.beyer-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.beyer-btn.primary {
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: var(--shadow-gold);
+}
+
+.beyer-btn.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.beyer-btn.emerald {
+  background: linear-gradient(135deg, #10B981, #059669);
+  color: #fff;
+  border-color: transparent;
+}
+
+.beyer-btn.active-toggle {
+  background: rgba(217, 119, 6, 0.15);
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+/* Top Bar Navigation & Active Title */
+.beyer-title-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.beyer-quick-nav {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.beyer-btn.icon-btn {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.beyer-active-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.beyer-active-heading h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.drawer-chevron {
+  transition: transform var(--transition-fast);
+}
+
+#beyer-toggle-drawer-btn[aria-expanded="true"] .drawer-chevron {
+  transform: rotate(180deg);
+}
+
+/* Collapsible Etude Drawer */
+.beyer-drawer {
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.beyer-drawer.collapsed {
+  display: none !important;
+}
+
+.beyer-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--bg-card-border);
+}
+
+.beyer-drawer-header h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.beyer-etude-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.65rem;
+}
+
+.beyer-etude-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bg-card-border);
+  background: var(--bg-surface-elevated);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.beyer-etude-item:hover {
+  border-color: var(--accent-gold);
+  background: var(--bg-surface-hover);
+}
+
+.beyer-etude-item.active {
+  border-color: var(--accent-gold);
+  background: rgba(217, 119, 6, 0.1);
+  box-shadow: 0 0 0 1px var(--accent-gold);
+}
+
+.etude-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.etude-num-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--accent-gold);
+}
+
+.etude-best-score {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+
+.etude-item-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.etude-item-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Main Centered Practice Stage */
+.beyer-stage {
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* Below-Staff Details & Mini Piano Card */
+.beyer-details-card {
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.beyer-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .beyer-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.etude-stage-info h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.etude-stage-info p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.etude-tip-box {
+  padding: 0.65rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: rgba(2, 132, 199, 0.08);
+  border-left: 3px solid var(--accent-cyan);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Classic Beyer "Posizione delle mani" Strip */
+.beyer-hand-pos-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(217, 119, 6, 0.03));
+  border: 1px dashed rgba(217, 119, 6, 0.35);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.beyer-hand-pos-card.hidden {
+  display: none;
+}
+
+.hand-pos-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--bg-card-border);
+}
+
+.etude-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--bg-card-border);
+}
+
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hand-filter-group {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--bg-card-border);
+}
+
+.hand-chip {
+  padding: 0.4rem 0.75rem;
+  border: none;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.hand-chip.active {
+  background: var(--accent-gold);
+  color: #fff;
+}
+
+.bpm-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.bpm-control input[type="range"] {
+  width: 88px;
+  accent-color: var(--accent-gold);
+}
+
+/* Live Feedback Strip */
+.beyer-feedback-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .beyer-feedback-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.feedback-stat-card {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--bg-card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.feedback-stat-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.feedback-stat-value {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.feedback-stat-value.ok {
+  color: var(--accent-emerald);
+}
+
+.feedback-stat-value.err {
+  color: var(--accent-rose);
+}
+
+/* Grand Staff Container — Classic Warm Ivory Score Paper */
+.beyer-staff-viewport {
+  background: #FFFDF7;
+  border: 1px solid rgba(180, 165, 140, 0.45);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 0.75rem;
+  overflow-x: auto;
+  box-shadow: inset 0 1px 6px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"] .beyer-staff-viewport {
+  background: var(--staff-bg);
+  border-color: var(--staff-border);
+}
+
+.beyer-staff-viewport svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Note state colors in SVG */
+.beyer-note-group.state-pending .note-shape {
+  fill: var(--staff-note-color);
+  stroke: var(--staff-note-color);
+}
+
+.beyer-note-group.state-pending .note-shape-hollow {
+  fill: var(--bg-surface);
+  stroke: var(--staff-note-color);
+}
+
+.beyer-note-group.state-active .note-shape {
+  fill: var(--accent-gold);
+  stroke: var(--accent-gold);
+}
+
+.beyer-note-group.state-active .note-shape-hollow {
+  fill: var(--bg-surface);
+  stroke: var(--accent-gold);
+}
+
+.beyer-note-group.state-done .note-shape {
+  fill: var(--accent-emerald);
+  stroke: var(--accent-emerald);
+}
+
+.beyer-note-group.state-done .note-shape-hollow {
+  fill: var(--bg-surface);
+  stroke: var(--accent-emerald);
+}
+
+.beyer-note-group.state-error .note-shape,
+.beyer-note-group.state-error .note-shape-hollow {
+  stroke: var(--accent-rose);
+}
+
+.beyer-note-group.state-error .note-shape {
+  fill: var(--accent-rose);
+}
+
+.note-hole {
+  fill: #FFFDF7;
+  stroke: none;
+}
+
+[data-theme="dark"] .note-hole {
+  fill: var(--bg-surface);
+}
+
+.beyer-slur-arc {
+  fill: none;
+  stroke: var(--staff-line-color);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+
+.beyer-tie-arc {
+  fill: none;
+  stroke: var(--accent-violet);
+  stroke-width: 1.85;
+  stroke-linecap: round;
+}
+
+/* Hold Duration Progress Bar */
+.beyer-hold-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--bg-card-border);
+}
+
+.beyer-hold-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.beyer-hold-track {
+  flex: 1;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.beyer-hold-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-emerald));
+  transition: width 0.04s linear;
+}
+
+/* Mini Practice Keyboard (C3 - G4) */
+.beyer-mini-piano-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.beyer-mini-piano-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.beyer-mini-piano {
+  position: relative;
+  height: 112px;
+  display: flex;
+  user-select: none;
+  overflow-x: auto;
+  padding: 4px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--bg-card-border);
+  border-radius: var(--radius-md);
+}
+
+.mini-piano-keys {
+  position: relative;
+  display: flex;
+  margin: 0 auto;
+  height: 100%;
+}
+
+.mini-white-key {
+  width: 38px;
+  height: 100%;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0 0 6px 6px;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #475569;
+  transition: background 0.08s ease;
+}
+
+.mini-white-key:hover {
+  background: #f8fafc;
+}
+
+.mini-white-key.target-hint {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: var(--accent-gold);
+}
+
+.mini-white-key.pressed {
+  background: #fde68a;
+  transform: translateY(1px);
+}
+
+.mini-white-key.correct-flash {
+  background: #a7f3d0;
+}
+
+.mini-white-key.wrong-flash {
+  background: #fecdd3;
+}
+
+.mini-black-key {
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 62%;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-radius: 0 0 5px 5px;
+  z-index: 2;
+  cursor: pointer;
+  border: 1px solid #020617;
+  transition: background 0.08s ease;
+}
+
+.mini-black-key.pressed {
+  background: #d97706;
+}
+
+/* Completion Banner */
+.beyer-complete-banner {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(5, 150, 105, 0.06));
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.beyer-complete-banner.hidden {
+  display: none;
+}
+
+.beyer-art-toast {
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(225, 29, 72, 0.12);
+  border: 1px solid rgba(225, 29, 72, 0.4);
+  color: var(--accent-rose);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  animation: beyerToastPop 0.2s ease-out;
+}
+
+.beyer-art-toast.hidden {
+  display: none;
+}
+
+.beyer-mistake-tooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: #1E293B;
+  color: #F8FAFC;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+  border: 1px solid rgba(225, 29, 72, 0.5);
+  max-width: 280px;
+  line-height: 1.35;
+}
+
+.beyer-mistake-tooltip.hidden {
+  display: none;
+}
+
+.beyer-mistake-dot {
+  cursor: help;
+}
+
+@keyframes beyerToastPop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.complete-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+
+.complete-sub {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
