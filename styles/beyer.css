@@ -530,9 +530,10 @@
 
 .beyer-tie-arc {
   fill: none;
-  stroke: var(--accent-violet);
-  stroke-width: 1.85;
+  stroke: var(--staff-line-color);
+  stroke-width: 1.75;
   stroke-linecap: round;
+  opacity: 0.92;
 }
 
 /* Hold Duration Progress Bar */

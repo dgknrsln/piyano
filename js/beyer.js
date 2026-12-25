@@ -1418,23 +1418,29 @@ class BeyerPracticeEngine {
           }
         }
 
-        // Draw Tie Arc (Uzatma Bağı)
-        if ((step.tieToNext || step.rhTieToNext) && steps[origIdx + 1]) {
-          const c1 = stepCoords[origIdx];
-          const c2 = stepCoords[origIdx + 1];
-          if (c1.row === c2.row) {
-            const mx = (c1.x + c2.x) / 2;
-            const yBase = Math.min(c1.rhY, c2.rhY) - 8;
-            svg += `<path class="beyer-tie-arc" d="M${c1.x + 5},${c1.rhY - 5} Q${mx},${yBase - 12} ${c2.x - 5},${c2.rhY - 5}"/>`;
+        // Draw Tie Arc (Uzatma Bağı) — extend to the actual next note in that hand
+        if ((step.tieToNext || step.rhTieToNext) && (this.handFilter === 'both' || this.handFilter === 'rh')) {
+          const nextRhIdx = steps.findIndex((s, j) => j > origIdx && Boolean(s.rh));
+          if (nextRhIdx !== -1) {
+            const c1 = stepCoords[origIdx];
+            const c2 = stepCoords[nextRhIdx];
+            if (c1.row === c2.row) {
+              const mx = (c1.x + c2.x) / 2;
+              const yBase = Math.min(c1.rhY, c2.rhY) - 6;
+              svg += `<path class="beyer-tie-arc" d="M${c1.x + 5},${c1.rhY - 5} Q${mx},${yBase - 14} ${c2.x - 5},${c2.rhY - 5}"/>`;
+            }
           }
         }
-        if (step.lhTieToNext && steps[origIdx + 1] && (this.handFilter === 'both' || this.handFilter === 'lh')) {
-          const c1 = stepCoords[origIdx];
-          const c2 = stepCoords[origIdx + 1];
-          if (c1.row === c2.row) {
-            const mx = (c1.x + c2.x) / 2;
-            const yBase = Math.max(c1.lhY, c2.lhY) + 8;
-            svg += `<path class="beyer-tie-arc" d="M${c1.x + 5},${c1.lhY + 5} Q${mx},${yBase + 12} ${c2.x - 5},${c2.lhY + 5}"/>`;
+        if (step.lhTieToNext && (this.handFilter === 'both' || this.handFilter === 'lh')) {
+          const nextLhIdx = steps.findIndex((s, j) => j > origIdx && Boolean(s.lh));
+          if (nextLhIdx !== -1) {
+            const c1 = stepCoords[origIdx];
+            const c2 = stepCoords[nextLhIdx];
+            if (c1.row === c2.row) {
+              const mx = (c1.x + c2.x) / 2;
+              const yBase = Math.max(c1.lhY, c2.lhY) + 6;
+              svg += `<path class="beyer-tie-arc" d="M${c1.x + 5},${c1.lhY + 5} Q${mx},${yBase + 14} ${c2.x - 5},${c2.lhY + 5}"/>`;
+            }
           }
         }
       });
