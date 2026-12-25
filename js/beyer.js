@@ -890,6 +890,9 @@ class BeyerPracticeEngine {
       this.mistakeReasons.set(stepIdx, new Set());
     }
     this.mistakeReasons.get(stepIdx).add(reason);
+    if (this.initialized) {
+      this.renderStaff();
+    }
   }
 
   showArticulationWarning(message) {
@@ -1207,6 +1210,7 @@ class BeyerPracticeEngine {
     });
 
     let svg = `<svg viewBox="0 0 ${svgWidth} ${svgHeight}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Beyer Etüt Portesi">`;
+    let mistakeDotsSvg = '';
 
     for (let row = 0; row < numRows; row++) {
       const startMeasure = row * measuresPerRow + 1;
@@ -1331,7 +1335,7 @@ class BeyerPracticeEngine {
         }
 
         if (hasMistakeHere) {
-          svg += `<circle class="beyer-mistake-dot" data-reason="${mistakeText}" cx="${noteX}" cy="${trebleTop - 16}" r="4.2" fill="var(--accent-rose)"><title>${mistakeText}</title></circle>`;
+          mistakeDotsSvg += `<g class="beyer-mistake-dot" data-reason="${mistakeText}"><title>${mistakeText}</title><circle cx="${noteX}" cy="${trebleTop - 16}" r="9" fill="transparent"/><circle cx="${noteX}" cy="${trebleTop - 16}" r="4.5" fill="var(--accent-rose)"/></g>`;
         }
 
         if (step.countBeats) {
@@ -1484,6 +1488,10 @@ class BeyerPracticeEngine {
       if (step.slurStart || step.rhSlurStart) rhSlurOpen = idx;
       if (step.slurStart || step.lhSlurStart) lhSlurOpen = idx;
     });
+
+    if (mistakeDotsSvg) {
+      svg += `<g class="beyer-mistake-layer">${mistakeDotsSvg}</g>`;
+    }
 
     svg += `</svg>`;
     container.innerHTML = svg;

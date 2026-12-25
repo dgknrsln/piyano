@@ -526,6 +526,7 @@
   stroke-width: 1.75;
   stroke-linecap: round;
   opacity: 0.92;
+  pointer-events: none;
 }
 
 .beyer-tie-arc {
@@ -534,6 +535,7 @@
   stroke-width: 1.75;
   stroke-linecap: round;
   opacity: 0.92;
+  pointer-events: none;
 }
 
 /* Hold Duration Progress Bar */
